@@ -1,0 +1,51 @@
+```toml
+[features]
+seeds = false
+skip-lint = false
+
+[programs.localnet]
+solana_tip_splitter = "solana_tip_splitter"
+
+[registry]
+url = "https://api.apr.dev"
+
+[provider]
+cluster = "localnet"
+wallet = "~/.config/solana/id.json"
+
+[scripts]
+test = "yarn run ts-mocha -p ./tsconfig.json -t 1000000 tests/**/*.ts"
+```
+
+**Key Notes for Implementation:**
+
+1. **Program Name Consistency**: The `[programs.localnet]` key must match your Rust program's `#[program]` module name exactly (`solana_tip_splitter`).
+
+2. **Directory Structure Expected**:
+   ```
+   your-project/
+   ├── Anchor.toml
+   ├── programs/
+   │   └── solana_tip_splitter/
+   │       ├── src/
+   │       │   └── lib.rs
+   │       └── Cargo.toml
+   ├── tests/
+   │   └── solana_tip_splitter.ts
+   └── app/
+       └── ... (optional frontend)
+   ```
+
+3. **Critical Dependencies** (add to `programs/solana_tip_splitter/Cargo.toml`):
+   ```toml
+   [dependencies]
+   anchor-lang = "0.29.0"
+   pyth-sdk = "0.7.0"
+   pyth-sdk-solana = "0.7.0"
+   jupiter-sdk = "0.1.0"  # Check latest version
+   ```
+
+4. **Oracle Implementation**: You'll need to:
+   - Use Pyth's `PriceAccount` for SOL/USD price feed
+   - Implement price threshold comparison in your `#[account]` constraints
+   - Store threshold in
